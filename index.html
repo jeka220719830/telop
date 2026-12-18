@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ॐ · Справочник тела</title>
+<meta name="description" content="Интерактивный справочник по системам организма, органам, питанию, диагностике, самопроверке и научным исследованиям.">
+<meta property="og:title" content="ॐ · Справочник тела">
+<meta property="og:description" content="Системы организма, органы, питание, диагностика, красные флаги, исследования и мини-тест.">
+<meta property="og:type" content="website">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23160e20'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='40' fill='%23ffb347'%3E%E0%A5%90%3C/text%3E%3C/svg%3E">
+<style>
+:root[data-theme="dark"]{--bg1:#160e20;--bg2:#3a1a35;--bg3:#8c3b2b;--bg4:#d97b29;--sf:rgba(24,15,34,.86);--sfh:rgba(38,24,52,.94);--bd:rgba(255,214,153,.22);--bda:#ffb347;--tx:#fff7eb;--mu:#e3c8ad;--ac:#ffb347;--acd:rgba(255,179,71,.14);--bx:rgba(255,255,255,.06);--mk:rgba(255,179,71,.35)}
+:root[data-theme="light"]{--bg1:#fff7eb;--bg2:#ffe8cc;--bg3:#ffd6a5;--bg4:#ffb347;--sf:rgba(255,255,255,.86);--sfh:rgba(255,248,235,.96);--bd:rgba(140,59,43,.22);--bda:#d97b29;--tx:#2a1a12;--mu:#6b4a35;--ac:#d97b29;--acd:rgba(217,123,41,.14);--bx:rgba(140,59,43,.06);--mk:rgba(217,123,41,.3)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Arial,sans-serif;color:var(--tx);background:linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 38%,var(--bg3) 76%,var(--bg4) 100%);background-attachment:fixed;min-height:100vh;line-height:1.5;transition:background .4s,color .3s;overflow-x:hidden}
+#bgCanvas{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.55}
+.app{position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:24px 16px 72px}
+.header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:14px;cursor:pointer;user-select:none}
+.om{font-size:46px;line-height:1;background:linear-gradient(135deg,#fff1b8,#ffd27d 35%,#ff9f43 70%,#ff6b6b);-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 18px rgba(255,185,70,.5))}
+.brand-text .title{font-size:18px;font-weight:700}
+.brand-text .sub{font-size:12px;color:var(--mu)}
+.header-actions{display:flex;gap:8px;flex-wrap:wrap}
+.icon-btn{background:var(--sf);border:1px solid var(--bd);color:var(--tx);padding:8px 12px;border-radius:10px;font-size:13px;cursor:pointer}
+.icon-btn:hover{border-color:var(--ac)}
+.search-row{display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.search-box{flex:1;min-width:220px;padding:12px 16px;border-radius:12px;border:1px solid var(--bd);background:var(--sf);color:var(--tx);font-size:14px;outline:none}
+.search-box:focus{border-color:var(--ac);box-shadow:0 0 0 3px var(--acd)}
+.filter-chips,.region-row{display:flex;gap:8px;flex-wrap:wrap}
+.region-row{margin-bottom:16px}
+.chip{background:var(--sf);border:1px solid var(--bd);color:var(--mu);padding:9px 14px;border-radius:999px;font-size:13px;cursor:pointer}
+.chip:hover{border-color:var(--ac);color:var(--tx)}
+.chip.active{background:var(--acd);border-color:var(--bda);color:var(--tx)}
+.region-row .chip{font-size:12px;padding:7px 12px}
+.search-meta{font-size:12px;color:var(--mu);margin-bottom:10px;min-height:18px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.reset-link{background:none;border:none;color:var(--ac);font-size:12px;cursor:pointer;text-decoration:underline}
+.nav-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-bottom:22px}
+.nav-card{background:var(--sf);border:1px solid var(--bd);border-radius:18px;padding:20px;text-align:left;color:var(--tx);cursor:pointer;box-shadow:0 10px 26px rgba(0,0,0,.18)}
+.nav-card:hover{transform:translateY(-3px);border-color:var(--bda);background:var(--sfh)}
+.nav-icon{font-size:28px;margin-bottom:8px;display:block}
+.nav-title{font-size:17px;font-weight:700;margin-bottom:4px}
+.nav-desc{font-size:13px;color:var(--mu)}
+.breadcrumbs{display:flex;gap:6px;font-size:13px;color:var(--mu);margin-bottom:16px;flex-wrap:wrap}
+.breadcrumbs a{color:var(--ac);text-decoration:none;cursor:pointer}
+.item-list{display:flex;flex-direction:column;gap:10px}
+.accordion-item{background:var(--sf);border:1px solid var(--bd);border-radius:14px;overflow:hidden}
+.accordion-item:hover{border-color:var(--bda)}
+.accordion-item.highlight-target{border-color:var(--bda);box-shadow:0 0 0 2px var(--acd)}
+.accordion-trigger{width:100%;background:none;border:none;color:var(--tx);padding:15px 18px;display:flex;justify-content:space-between;gap:12px;text-align:left;cursor:pointer;font-size:16px;font-weight:600}
+.accordion-trigger:hover{background:var(--bx)}
+.accordion-trigger .label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.accordion-trigger .hint{font-size:12px;font-weight:400;color:var(--mu);white-space:nowrap}
+.badge{font-size:10px;font-weight:600;padding:2px 7px;border-radius:999px;background:var(--acd);color:var(--ac);border:1px solid var(--bd)}
+.accordion-body{display:none;padding:0 18px 18px;border-top:1px solid var(--bd)}
+.accordion-item.open .accordion-body{display:block}
+.parts-list{list-style:none;margin:12px 0;display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--mu)}
+.parts-list li::before{content:"• ";color:var(--ac);font-weight:700}
+.detail-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:12px}
+.detail-box{background:var(--bx);border-radius:10px;padding:11px 13px;font-size:13px}
+.detail-box strong{display:block;color:var(--ac);font-size:11px;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.detail-box.redflags{border-left:3px solid #dc5050}
+.detail-box.redflags strong{color:#dc5050}
+.related-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.related-link{font-size:12px;padding:5px 10px;border-radius:999px;background:var(--bx);border:1px solid var(--bd);color:var(--ac);cursor:pointer}
+.related-link:hover{border-color:var(--bda)}
+.research-card{background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:18px 20px}
+.research-card h3{font-size:17px;margin-bottom:10px;line-height:1.35}
+.research-card p{font-size:14px;margin-bottom:10px}
+.research-card ul{list-style:none;margin:10px 0 12px;display:flex;flex-direction:column;gap:7px;font-size:14px;color:var(--mu)}
+.research-card ul li::before{content:"• ";color:var(--ac);font-weight:700}
+.research-card ul li strong{color:var(--tx)}
+.research-conclusion{font-size:13px;color:var(--ac);background:var(--bx);border-radius:10px;padding:10px 13px;margin-bottom:12px}
+.sources-list{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--bd);padding-top:10px;font-size:13px}
+.sources-list a{color:var(--ac);text-decoration:none;word-break:break-word}
+.quiz-card{background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:20px}
+.quiz-question{font-size:16px;font-weight:600;margin-bottom:14px}
+.quiz-options{display:flex;flex-direction:column;gap:8px}
+.quiz-option{background:var(--bx);border:1px solid var(--bd);color:var(--tx);padding:12px 16px;border-radius:10px;text-align:left;cursor:pointer;font-size:14px}
+.quiz-option.correct{background:rgba(80,200,120,.2);border-color:#50c878}
+.quiz-option.wrong{background:rgba(220,80,80,.2);border-color:#dc5050}
+.quiz-explain{margin-top:12px;padding:10px 13px;border-radius:10px;background:var(--bx);font-size:13px;color:var(--mu)}
+.quiz-footer{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:16px;font-size:13px;color:var(--mu);flex-wrap:wrap}
+.quiz-result{font-size:15px;font-weight:600;color:var(--ac);margin-top:12px}
+.quiz-best{font-size:13px;color:var(--mu);margin-top:6px}
+.quiz-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.empty-state{text-align:center;padding:40px 16px;color:var(--mu);font-size:14px}
+.to-top{position:fixed;right:18px;bottom:18px;z-index:5;background:var(--sf);border:1px solid var(--bd);color:var(--ac);width:44px;height:44px;border-radius:50%;font-size:18px;cursor:pointer;display:none;align-items:center;justify-content:center}
+.to-top.show{display:flex}
+mark{background:var(--mk);color:var(--tx);border-radius:3px;padding:0 2px}
+.hidden{display:none!important}
+.list-toolbar{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center}
+.app-footer{margin-top:34px;padding-top:16px;border-top:1px solid var(--bd);font-size:12px;color:var(--mu);line-height:1.55;display:flex;flex-direction:column;gap:6px}
+.app-footer strong{color:var(--tx)}
+@media print{#bgCanvas,.header-actions,.search-row,.region-row,.search-meta,.nav-grid,.breadcrumbs,.to-top{display:none!important}body{background:#fff!important;color:#000!important}.accordion-body{display:block!important}}
+</style>
+</head>
+<body>
+<canvas id="bgCanvas"></canvas>
+<div class="app">
+<header class="header">
+  <div class="brand" onclick="setActiveHash('#/');">
+    <div class="om">ॐ</div>
+    <div class="brand-text"><div class="title">Справочник тела</div><div class="sub">системы · органы · исследования</div></div>
+  </div>
+  <div class="header-actions">
+    <button class="icon-btn" id="themeToggle">🌙 Тема</button>
+    <button class="icon-btn" id="printBtn">🖨 Печать</button>
+    <button class="icon-btn" onclick="openQuiz();">🧠 Тест</button>
+  </div>
+</header>
+<div class="search-row">
+  <input id="searchInput" class="search-box" type="search" placeholder="Поиск по системам, органам, анализам, симптомам...">
+  <div class="filter-chips" id="filterChips">
+    <button class="chip active" data-filter="all">Все</button>
+    <button class="chip" data-filter="systems">Системы</button>
+    <button class="chip" data-filter="organs">Органы</button>
+    <button class="chip" data-filter="research">Исследования</button>
+  </div>
+</div>
+<div class="region-row" id="regionChips">
+  <button class="chip active" data-region="all">Всё тело</button>
+  <button class="chip" data-region="head">Голова</button>
+  <button class="chip" data-region="chest">Грудь</button>
+  <button class="chip" data-region="abdomen">Живот</button>
+  <button class="chip" data-region="pelvis">Таз</button>
+  <button class="chip" data-region="limbs">Конечности</button>
+  <button class="chip" data-region="whole">Системное</button>
+</div>
+<div class="search-meta" id="searchMeta"></div>
+<div id="appView"></div>
+<footer class="app-footer">
+  <div><strong>Важно:</strong> справочник носит образовательный и ознакомительный характер. Он не заменяет консультацию врача, диагностику и назначение лечения. При «красных флагах» или резком ухудшении самочувствия обращайтесь за медицинской помощью.</div>
+  <div>Версия данных: декабрь 2026 · Автономный HTML-справочник</div>
+</footer>
+</div>
+<button class="to-top" id="toTop">↑</button>
+<script>
+const DATA={systems:[],organs:[],research:[],quiz:[]};DATA.systems=[
+{id:"neural",title:"Нервная система",region:"head",parts:["ЦНС: головной и спинной мозг","ПНС: черепно-мозговые и спинномозговые нервы, сплетения","Вегетативная нервная система: симпатический и парасимпатический отделы","Интеграция сигналов органов чувств"],nutrition:"Омега-3, витамины группы B, магний, холин, стабильная глюкоза, вода.",diagnostics:"Неврологический осмотр, сон и стресс, B12, ферритин, ТТГ по показаниям.",test:"Качество сна, концентрация, восстановление после нагрузки.",redFlags:["внезапная слабость или онемение","сильная головная боль «как удар»","нарушение речи или зрения","спутанность сознания"],related:["sensory","brain","hypothalamus","endocrine","stress","gut-brain"]},
+{id:"sensory",title:"Органы чувств (сенсорная система)",region:"head",parts:["Рецепторы, проводящие пути, сенсорные зоны коры","Зрение, слух и равновесие, обоняние, вкус, осязание","Обратная связь о среде и положении тела"],nutrition:"Омега-3 (ДГК/ЭПК), лютеин, зеаксантин, витамин A, цинк, B, C, E.",diagnostics:"Острота зрения и слуха, вестибулярные пробы, ЛОР, невролог.",test:"Острота восприятия, равновесие с закрытыми глазами, чувствительность к запахам и вкусу.",redFlags:["внезапная потеря зрения или слуха","сильное головокружение с тошнотой","двоение в глазах"],related:["neural","eyes","inner-ear","nose","tongue","integumentary"]},
+{id:"cardio",title:"Сердечно-сосудистая система",region:"chest",parts:["Сердце: четырёхкамерный насос, малый и большой круги","Артерии, артериолы, капилляры, венулы, вены","Регуляция тонуса, давления, кислородного обмена"],nutrition:"Клетчатка, ПНЖК, калий, магний; контроль соли, сахара, трансжиров.",diagnostics:"АД, пульс, ЭКГ, липидный профиль, глюкоза.",test:"Пульс в покое, восстановление ЧСС после лестницы, АД утро/вечер.",redFlags:["боль за грудиной при нагрузке","одышка в покое","отёки ног","перебои в сердце"],related:["blood","vessels","heart","kidneys","respiratory","stress"]},
+{id:"respiratory",title:"Дыхательная система",region:"chest",parts:["Верхние пути: носовая полость, носоглотка","Нижние пути: гортань, трахея, бронхи, бронхиолы","Альвеолы и лёгкие: газообмен O₂/CO₂","Механика: диафрагма, межрёберные мышцы, плевра"],nutrition:"Вода для вязкости слизи, белок, антиоксиданты, витамин D.",diagnostics:"Пульсоксиметрия, спирометрия, аускультация, рентген/КТ по показаниям.",test:"Носовое дыхание в покое и ходьбе, комфортная задержка дыхания.",redFlags:["одышка в покое","кровь в мокроте","посинение губ","резкое падение сатурации"],related:["cardio","lungs","diaphragm","larynx","trachea"]},
+{id:"digestive",title:"Пищеварительная система",region:"abdomen",parts:["Ротовая полость, глотка, пищевод","Желудок, тонкий и толстый кишечник, микробиом","Печень, желчный пузырь, поджелудочная железа"],nutrition:"Клетчатка, ферментированные продукты, белок, полезные жиры, вода.",diagnostics:"АЛТ, АСТ, билирубин, ЩФ, амилаза/липаза, УЗИ ОБП, копрограмма.",test:"Регулярность стула, отсутствие тяжести, вздутия, изжоги.",redFlags:["чёрный стул","кровь в стуле","резкая боль в животе","непроизвольная потеря веса"],related:["liver","gallbladder","stomach","pancreas","intestines","salivary-glands","gut-brain","microbiome-behavior"]},
+{id:"urinary",title:"Мочевыделительная система",region:"pelvis",parts:["Почки: фильтрация, выведение метаболитов, регуляция АД","Чашечно-лоханочная система, мочеточники, пузырь, уретра","Водно-солевой и кислотно-щелочной баланс"],nutrition:"Равномерное питьё, умеренность соли и пуринов, овощи, калий.",diagnostics:"Общий анализ мочи, креатинин, мочевина, СКФ, электролиты, УЗИ почек.",test:"Цвет и частота мочеиспускания, утренняя отёчность.",redFlags:["кровь в моче","боль в пояснице с температурой","отсутствие мочи","отёки лица"],related:["kidneys","ureters","bladder","urethra","cardio"]},
+{id:"lymph",title:"Лимфатическая и иммунная системы",region:"whole",parts:["Лимфатические капилляры, сосуды, узлы","Костный мозг, тимус, селезёнка, лимфоидная ткань слизистых","Врождённый и адаптивный иммунитет, дренаж тканей"],nutrition:"Белок, цинк, железо, витамины A, C, D, пребиотики.",diagnostics:"ОАК с формулой, СОЭ, СРБ, осмотр лимфоузлов.",test:"Отсутствие болезненных лимфоузлов, частота простуд, подвижность.",redFlags:["плотные увеличенные лимфоузлы","ночная потливость","немотивированная потеря веса","частые инфекции"],related:["blood","bone-marrow","thymus","spleen","integumentary","immune-memory","stress"]},
+{id:"blood",title:"Кровь и кроветворение",region:"whole",parts:["Плазма: вода, белки, электролиты, нутриенты","Эритроциты и гемоглобин: O₂/CO₂, эритропоэз","Лейкоциты: нейтрофилы, лимфоциты, моноциты, эозинофилы, базофилы","Тромбоциты и свёртывание: гемостаз, фибринолиз","Группы крови ABO, Rh"],nutrition:"Железо + витамин C, фолаты, B12, медь, белок, витамин K.",diagnostics:"ОАК с формулой, ферритин, трансферрин, B12, фолаты, МНО/АЧТВ, группа крови.",test:"Отсутствие слабости, одышки, бледности; нормальная свёртываемость.",redFlags:["кровотечения без причины","синяки без травм","выраженная бледность и одышка","частые инфекции"],related:["lymph","cardio","spleen","bone-marrow","integumentary"]},
+{id:"endocrine",title:"Эндокринная система",region:"whole",parts:["Гипоталамо-гипофизарная система, эпифиз","Щитовидная и паращитовидные железы","Надпочечники, эндокринная часть поджелудочной, половые железы"],nutrition:"Калорийность без истощения, йод, селен, цинк, витамин D, здоровые жиры.",diagnostics:"ТТГ, св. Т3/Т4, глюкоза, HbA1c, инсулин, кортизол, УЗИ щитовидной.",test:"Энергия днём, терморегуляция, сон, переносимость стресса.",redFlags:["резкое изменение веса без причины","постоянная жажда и мочеиспускание","дрожь и сердцебиение","обмороки"],related:["hypothalamus","pituitary","pineal","thyroid","adrenals","parathyroids","pancreas","reproductive"]},
+{id:"musculoskeletal",title:"Опорно-двигательная система",region:"limbs",parts:["Кости, хрящи, суставы, связки, позвоночник, грудная клетка","Мышцы, сухожилия, фасции, осанка","Мышечный насос для венозного и лимфатического оттока"],nutrition:"Белок, кальций, магний, витамин D, K2, вода.",diagnostics:"Амплитуда движений, денситометрия, рентген/УЗИ/МРТ по показаниям.",test:"Подвижность суставов, баланс на одной ноге, выносливость корпуса.",redFlags:["боль в суставе с отёком и температурой","невозможность опереться на ногу","деформация сустава"],related:["spine","integumentary","diaphragm","blood","cartilage","muscle-brain"]},
+{id:"integumentary",title:"Покровная система (кожа)",region:"whole",parts:["Эпидермис, дерма, гиподерма","Терморегуляция: кровоток и потоотделение","Потовые и сальные железы, волосы, ногти, рецепторы"],nutrition:"Вода, омега-3, белок, бета-каротин, витамины C и E, цинк.",diagnostics:"Осмотр, дерматоскопия, гидратация, барьерная функция.",test:"Сухость кожи, заживление микроповреждений, волосы и ногти.",redFlags:["быстро растущая или меняющаяся родинка","незаживающая язва","сыпь с температурой","генерализованный зуд"],related:["skin","sensory","lymph","blood","musculoskeletal"]},
+{id:"reproductive",title:"Репродуктивная система (общая)",region:"pelvis",parts:["Ось: гипоталамус → гипофиз → половые железы","Тестостерон, эстрогены, прогестерон: созревание, цикл, фертильность","Пубертат: гормональные и физические изменения","Фертильность, менопауза, андропауза","Барьерная и микробная защита тракта"],nutrition:"Белок, цинк, селен, фолаты, железо, витамин D, омега-3, калорийность.",diagnostics:"ЛГ, ФСГ, тестостерон, эстрадиол, прогестерон; УЗИ малого таза; спермограмма/овуляция.",test:"Регулярность цикла / либидо и утренние эрекции, энергия, кожа, волосы.",redFlags:["боль внизу живота с температурой","аномальные кровотечения","отсутствие месячных без беременности","боль в яичке"],related:["male-repro","female-repro","endocrine","urinary"]},
+{id:"male-repro",title:"Мужская репродуктивная система",region:"pelvis",parent:"reproductive",parts:["Яички и придатки: сперматозоиды и тестостерон","Семявыносящие протоки и семенные пузырьки","Предстательная железа и половой член","Ось гипоталамус — гипофиз — яички"],nutrition:"Цинк, селен, витамин D, омега-3, белок, фолаты, антиоксиданты.",diagnostics:"Тестостерон, ЛГ, ФСГ, УЗИ мошонки и простаты, спермограмма.",test:"Либидо, утренняя эрекция, энергия, восстановление.",redFlags:["уплотнение в яичке","боль в мошонке","слабая струя мочи","кровь в сперме"],related:["reproductive","prostate","testes","seminal-vesicles","vas-deferens","endocrine"]},
+{id:"female-repro",title:"Женская репродуктивная система",region:"pelvis",parent:"reproductive",parts:["Яичники: яйцеклетки, эстрогены, прогестерон","Маточные трубы: транспорт и оплодотворение","Матка и шейка: имплантация, вынашивание, роды","Влагалище и вульва: барьер и половой акт","Ось гипоталамус — гипофиз — яичники"],nutrition:"Фолаты, железо, цинк, витамин D, омега-3, белок, калорийность.",diagnostics:"ФСГ, ЛГ, эстрадиол, прогестерон, УЗИ малого таза, мазок на онкоцитологию.",test:"Регулярность цикла, энергия, кожа, волосы, восстановление.",redFlags:["аномальные кровотечения","боль внизу живота с температурой","отсутствие месячных без беременности","уплотнение в молочной железе"],related:["reproductive","ovaries","fallopian-tubes","uterus","cervix","vagina","endocrine"]}
+];
+
+DATA.organs=[
+{id:"brain",title:"Мозг",region:"head",parts:["Память, внимание, мышление, эмоции","Координация движений, сенсорная обработка, вегетативная регуляция"],nutrition:"Омега-3, ягоды и зелень, витамины B, железо, вода.",diagnostics:"Неврологическая оценка, АД, сон, B12, ферритин; МРТ/УЗДГ по показаниям.",test:"Фокус 25–40 минут, ясность мышления, качество сна.",redFlags:["внезапная слабость","нарушение речи","сильная головная боль"],related:["neural","hypothalamus","pituitary","sensory","stress","gut-brain"]},
+{id:"heart",title:"Сердце",region:"chest",parts:["Четырёхкамерный насос, оба круга кровообращения","Проводящая система и адаптация выброса к нагрузке"],nutrition:"Калий, магний, ненасыщенные жиры, овощи, цельнозерновые; умеренность соли и алкоголя.",diagnostics:"ЭКГ, эхокардиография, липидный профиль, электролиты.",test:"ЧСС в покое, ритмичность пульса, восстановление после нагрузки.",redFlags:["боль за грудиной","одышка в покое","перебои в сердце"],related:["cardio","vessels","blood","stress","vagus-hrv"]},
+{id:"lungs",title:"Лёгкие",region:"chest",parts:["Альвеолы: газообмен O₂/CO₂","Работа с диафрагмой, бронхами, малым кругом"],nutrition:"Гидратация, белок, витамины C и D, омега-3; защита от дыма и пыли.",diagnostics:"Пульсоксиметрия, спирометрия, рентген/КТ по показаниям.",test:"Переносимость быстрой ходьбы и лестницы без одышки.",redFlags:["одышка в покое","кровь в мокроте","падение сатурации"],related:["respiratory","diaphragm","trachea"]},
+{id:"kidneys",title:"Почки",region:"abdomen",parts:["Фильтрация плазмы и выведение продуктов обмена","Регуляция объёма жидкости, электролитов, КЩС и давления"],nutrition:"Равномерное питьё, контроль соли, овощи и зелень.",diagnostics:"Общий анализ мочи, креатинин, мочевина, СКФ, электролиты, УЗИ.",test:"Гидратация, давление, отсутствие отёков.",redFlags:["кровь в моче","боль в пояснице с температурой","отёки","отсутствие мочи"],related:["urinary","vessels","parathyroids"]},
+{id:"liver",title:"Печень",region:"abdomen",parts:["Метаболизм белков, жиров, углеводов; обезвреживание; желчь","Депо гликогена, жирорастворимых витаминов, железа"],nutrition:"Цельные продукты, клетчатка, зелень, белок; минимум алкоголя, сахара, трансжиров.",diagnostics:"АЛТ, АСТ, ГГТ, ЩФ, билирубин, альбумин, УЗИ печени.",test:"Переносимость жирной пищи, отсутствие тяжести в правом подреберье, энергия.",redFlags:["желтуха","тёмная моча","боль в правом подреберье","кровь в стуле"],related:["digestive","gallbladder","pancreas"]},
+{id:"gallbladder",title:"Желчный пузырь",region:"abdomen",parts:["Накопление и выделение желчи в двенадцатиперстную кишку","Эмульгирование жиров и усвоение витаминов A, D, E, K"],nutrition:"Регулярное питание с полезными жирами без длительных голодовок.",diagnostics:"УЗИ желчного пузыря, билиарные пробы.",test:"Комфорт после жирной еды, отсутствие горечи и тошноты.",redFlags:["боль в правом подреберье","горечь во рту","тошнота после жирного"],related:["liver","digestive","pancreas"]},
+{id:"stomach",title:"Желудок",region:"abdomen",parts:["Механическая и ферментативная обработка пищи","Слизисто-бикарбонатный барьер"],nutrition:"Тщательное жевание, спокойный темп, умеренность острого, кофе, алкоголя натощак.",diagnostics:"ФГДС, тест на H. pylori, ОАК (железо, B12).",test:"Отсутствие изжоги, отрыжки, раннего переполнения, болей.",redFlags:["чёрный стул","рвота кровью","резкая боль в животе","потеря веса"],related:["digestive","liver","pancreas"]},
+{id:"pancreas",title:"Поджелудочная железа",region:"abdomen",parts:["Экзокринная часть: амилаза, липаза, протеазы","Эндокринная часть: инсулин и глюкагон"],nutrition:"Стабильные приёмы пищи с клетчаткой и белком без сахарных пиков и алкоголя.",diagnostics:"Глюкоза, HbA1c, инсулин, амилаза/липаза, эластаза кала, УЗИ.",test:"Отсутствие резкой сонливости после еды, комфортное переваривание.",redFlags:["сильная боль в верхней части живота","рвота","потеря веса","жажда и мочеиспускание"],related:["digestive","liver","gallbladder","endocrine"]},
+{id:"intestines",title:"Кишечник и микробиом",region:"abdomen",parts:["Тонкий и толстый кишечник: всасывание нутриентов и воды","Микробиом: бутират, витамины, иммунитет"],nutrition:"Разнообразная клетчатка, ферментированные продукты, полифенолы, вода.",diagnostics:"Копрограмма, кальпротектин, ОАК, ферритин, витамин D и B12.",test:"Регулярный оформленный стул, отсутствие вздутия и спазмов.",redFlags:["кровь в стуле","чёрный стул","потеря веса","длительная диарея"],related:["digestive","liver","stomach","gut-brain","microbiome-behavior"]},
+{id:"spleen",title:"Селезёнка",region:"abdomen",parts:["Иммунный контроль крови и выработка антител","Утилизация старых эритроцитов и тромбоцитов, депо клеток"],nutrition:"Белок, железо, фолаты, витамины B12 и C.",diagnostics:"ОАК (эритроциты, гемоглобин, тромбоциты, лейкоциты), УЗИ селезёнки.",test:"Отсутствие дискомфорта в левом подреберье при ходьбе или беге.",redFlags:["боль в левом подреберье","увеличение селезёнки","частые инфекции"],related:["lymph","blood","bone-marrow"]},
+{id:"thyroid",title:"Щитовидная железа",region:"head",parts:["Синтез T4 и T3, скорость обмена веществ","Теплопродукция, пульс, моторика ЖКТ, нервная активность"],nutrition:"Йод, селен, железо, цинк, белок (тирозин), калорийность.",diagnostics:"ТТГ, св. Т4, св. Т3, АТ-ТПО, УЗИ щитовидной железы.",test:"Зябкость или потливость, пульс в покое, волосы и кожа.",redFlags:["резкое изменение веса","дрожь и сердцебиение","выраженная зябкость","отёк шеи"],related:["endocrine","pituitary","parathyroids","heart","micronutrients-balance"]},
+{id:"adrenals",title:"Надпочечники",region:"abdomen",parts:["Кора: кортизол, альдостерон, андрогены","Мозговое вещество: адреналин и норадреналин"],nutrition:"Регулярное питание без голодовок, магний, витамин C, B, электролиты.",diagnostics:"Утренний кортизол, АКТГ, электролиты, контроль АД по назначению эндокринолога.",test:"Утренняя бодрость, реакция на стресс, переносимость резкого вставания.",redFlags:["обмороки","резкая слабость","постоянно низкое или высокое АД","пигментация кожи"],related:["endocrine","pituitary","hypothalamus","stress"]},
+{id:"eyes",title:"Глаза",region:"head",parts:["Оптическая система (роговица, хрусталик) и сетчатка","Зрительный нерв и глазодвигательный аппарат"],nutrition:"Лютеин и зеаксантин, омега-3, витамины A, C, E, цинк.",diagnostics:"Острота зрения, авторефрактометрия, внутриглазное давление, глазное дно.",test:"Правило 20-20-20, чёткость зрения, сухость глаз.",redFlags:["внезапное ухудшение зрения","вспышки и плавающие точки","сильная боль в глазу"],related:["sensory","neural","brain"]},
+{id:"inner-ear",title:"Внутреннее ухо",region:"head",parts:["Улитка: восприятие звука","Вестибулярный аппарат: равновесие и ориентация"],nutrition:"Омега-3, витамины B, магний, нормальное кровоснабжение, защита от шума.",diagnostics:"Аудиометрия, тимпанометрия, вестибулометрия, ЛОР/отоневролог.",test:"Проба Ромберга, фиксация взгляда при поворотах головы.",redFlags:["внезапная потеря слуха","сильное головокружение","шум в ухе с потерей слуха"],related:["sensory","neural","brain"]},
+{id:"nose",title:"Нос",region:"head",parts:["Наружный нос и полость: согревание, увлажнение, очищение воздуха","Обонятельная зона и обонятельный нерв","Околоносовые пазухи: резонанс голоса и защита"],nutrition:"Гидратация, витамины A, C, D, цинк; защита от сухого воздуха и пыли.",diagnostics:"Риноскопия, оценка обоняния, КТ пазух по показаниям.",test:"Свободное носовое дыхание, различение запахов.",redFlags:["длительная заложенность с одной стороны","кровь из носа","потеря обоняния"],related:["respiratory","sensory","pharynx"]},
+{id:"tongue",title:"Язык",region:"head",parts:["Вкусовые почки: сладкое, солёное, кислое, горькое, умами","Мышцы языка: жевание, глотание, артикуляция","Слизистая и сосочки: обработка пищи и тактильная чувствительность"],nutrition:"Цинк, витамины B (особенно B12), железо, фолаты, гидратация.",diagnostics:"Осмотр языка, вкусовая чувствительность, B12, железо, цинк.",test:"Чистая поверхность без плотного налёта, нормальные вкусы.",redFlags:["незаживающие язвы","плотный налёт","потеря вкуса"],related:["sensory","digestive","salivary-glands"]},
+{id:"pharynx",title:"Глотка",region:"head",parts:["Носоглотка: проведение воздуха","Ротоглотка и гортаноглотка: пища и воздух, глотание, речь","Лимфоидное кольцо (миндалины): барьерная защита"],nutrition:"Гидратация, витамины A, C, D, цинк; защита от сухого воздуха и переохлаждения.",diagnostics:"Осмотр ротоглотки, фарингоскопия, мазок из зева по показаниям.",test:"Отсутствие боли и дискомфорта при глотании, свободное носовое дыхание.",redFlags:["сильная боль при глотании","температура","затруднение дыхания"],related:["respiratory","digestive","larynx"]},
+{id:"larynx",title:"Гортань",region:"head",parts:["Хрящи: надгортанник, щитовидный и перстневидный","Голосовые связки: звук и высота голоса","Защита нижних дыхательных путей"],nutrition:"Гидратация, витамины A, C, D, цинк; защита от переохлаждения и перенапряжения голоса.",diagnostics:"Ларингоскопия, оценка голосовой функции, ЛОР.",test:"Чистый ровный голос без хрипоты и боли при разговоре.",redFlags:["хрипота дольше 2 недель","затруднение дыхания","боль при глотании"],related:["respiratory","pharynx","trachea"]},
+{id:"trachea",title:"Трахея",region:"chest",parts:["Хрящевые полукольца: поддержание просвета","Слизистая с ресничным эпителием: очищение воздуха","Бифуркация на главные бронхи"],nutrition:"Гидратация, витамины A, C, D, антиоксиданты.",diagnostics:"Аускультация, спирометрия, КТ грудной клетки по показаниям.",test:"Свободное дыхание без кашля и одышки при обычной нагрузке.",redFlags:["стридор","кровь в мокроте","одышка в покое"],related:["respiratory","larynx","lungs"]},
+{id:"ureters",title:"Мочеточники",region:"abdomen",parts:["Парные трубчатые органы: почки → мочевой пузырь","Перистальтика: активное продвижение мочи"],nutrition:"Равномерный питьевой режим, умеренность соли и пуринов, овощи, калий.",diagnostics:"Общий анализ мочи, УЗИ почек и мочеточников, КТ по показаниям.",test:"Отсутствие боли в пояснице и дискомфорта при мочеиспускании.",redFlags:["колика в боку","кровь в моче","температура с болью в пояснице"],related:["urinary","kidneys","bladder"]},
+{id:"bladder",title:"Мочевой пузырь",region:"pelvis",parts:["Полый мышечный орган: накопление и удержание мочи","Детрузор и сфинктеры: регуляция мочеиспускания","Слизистая: барьерная защита от инфекций"],nutrition:"Равномерный питьевой режим, умеренность соли, овощи и зелень.",diagnostics:"Общий анализ мочи, УЗИ с оценкой остаточной мочи, цистоскопия по показаниям.",test:"Комфортное мочеиспускание без частых позывов, боли и ночных пробуждений.",redFlags:["кровь в моче","боль при мочеиспускании","невозможность помочиться"],related:["urinary","ureters","urethra","prostate"]},
+{id:"urethra",title:"Уретра",region:"pelvis",parts:["Мочеиспускательный канал: выведение мочи","Сфинктеры: контроль мочеиспускания","У мужчин — часть репродуктивной системы"],nutrition:"Равномерный питьевой режим, умеренность соли и раздражающих продуктов.",diagnostics:"Общий анализ мочи, УЗИ, уретроскопия по показаниям.",test:"Свободное мочеиспускание без боли, жжения и затруднений.",redFlags:["боль и жжение","выделения","затруднённое мочеиспускание"],related:["urinary","bladder","prostate"]},
+{id:"prostate",title:"Предстательная железа",region:"pelvis",parts:["Экзокринная часть: секрет эякулята","Гладкие мышцы и железистая ткань: эякуляция","Расположение вокруг уретры: влияние на мочеиспускание"],nutrition:"Цинк, селен, витамин D, омега-3, ликопин, белок.",diagnostics:"ПСА, УЗИ предстательной железы, пальцевое ректальное исследование по показаниям.",test:"Свободное мочеиспускание без частых ночных позывов и слабой струи.",redFlags:["слабая струя мочи","кровь в моче или сперме","боль в малом тазу"],related:["male-repro","urinary","testes"]},
+{id:"testes",title:"Яички",region:"pelvis",parts:["Семенные канальцы: выработка сперматозоидов","Клетки Лейдига: синтез тестостерона","Придатки: созревание и хранение сперматозоидов"],nutrition:"Цинк, селен, витамин D, омега-3, белок, антиоксиданты.",diagnostics:"Тестостерон, УЗИ мошонки, спермограмма по показаниям.",test:"Либидо, утренняя эрекция, энергия, восстановление.",redFlags:["уплотнение в яичке","боль в мошонке","отёк мошонки"],related:["male-repro","prostate","endocrine"]},
+{id:"seminal-vesicles",title:"Семенные пузырьки",region:"pelvis",parts:["Парные железистые органы: питательная среда для сперматозоидов","Секрет составляет значительную часть объёма эякулята"],nutrition:"Цинк, селен, витамин D, омега-3, белок.",diagnostics:"УЗИ органов малого таза, анализ эякулята по показаниям.",test:"Отсутствие дискомфорта в малом тазу и нормальный объём эякулята.",redFlags:["боль в малом тазу","кровь в сперме"],related:["male-repro","prostate","vas-deferens"]},
+{id:"vas-deferens",title:"Семявыносящие протоки",region:"pelvis",parts:["Парные трубчатые органы: транспорт сперматозоидов","Гладкие мышцы: перистальтика при эякуляции"],nutrition:"Цинк, селен, витамин D, омега-3, белок.",diagnostics:"УЗИ мошонки и малого таза, спермограмма по показаниям.",test:"Отсутствие боли и дискомфорта в мошонке и паховой области.",redFlags:["боль в мошонке","припухлость в паху"],related:["male-repro","testes","seminal-vesicles"]},
+{id:"ovaries",title:"Яичники",region:"pelvis",parts:["Фолликулы: созревание яйцеклеток","Гормональная функция: эстрогены и прогестерон","Регуляция менструального цикла"],nutrition:"Фолаты, железо, цинк, витамин D, омега-3, белок.",diagnostics:"ФСГ, ЛГ, эстрадиол, прогестерон, УЗИ малого таза, мазок на онкоцитологию.",test:"Регулярность цикла, энергия, кожа, волосы.",redFlags:["аномальные кровотечения","боль внизу живота","отсутствие месячных"],related:["female-repro","reproductive","endocrine"]},
+{id:"fallopian-tubes",title:"Маточные трубы",region:"pelvis",parts:["Транспорт яйцеклетки из яичника в матку","Место оплодотворения","Ресничный эпителий и гладкие мышцы: продвижение яйцеклетки"],nutrition:"Фолаты, железо, цинк, витамин D, омега-3, белок.",diagnostics:"УЗИ малого таза, гистеросальпингография по показаниям.",test:"Регулярность цикла, отсутствие боли в малом тазу.",redFlags:["боль внизу живота","аномальные кровотечения","бесплодие"],related:["female-repro","ovaries","uterus"]},
+{id:"uterus",title:"Матка",region:"pelvis",parts:["Миометрий: мышечный слой, менструация и роды","Эндометрий: обновляется в цикле, принимает эмбрион","Шейка матки: барьер и выход во влагалище"],nutrition:"Фолаты, железо, цинк, витамин D, омега-3, белок.",diagnostics:"УЗИ малого таза, мазок на онкоцитологию, гистероскопия по показаниям.",test:"Регулярность цикла, отсутствие боли и аномальных выделений.",redFlags:["аномальные кровотечения","боль внизу живота","уплотнение в малом тазу"],related:["female-repro","ovaries","cervix","vagina"]},
+{id:"cervix",title:"Шейка матки",region:"pelvis",parts:["Канал шейки: соединение влагалища и полости матки","Железы: слизь, защищающая от инфекций","Барьерная функция и участие в родах"],nutrition:"Фолаты, железо, цинк, витамин D, омега-3.",diagnostics:"Мазок на онкоцитологию (Пап-тест), ВПЧ-тестирование, кольпоскопия по показаниям.",test:"Отсутствие аномальных выделений и дискомфорта.",redFlags:["кровянистые выделения","боль при половом акте","аномальные выделения"],related:["female-repro","uterus","vagina"]},
+{id:"vagina",title:"Влагалище",region:"pelvis",parts:["Мышечная трубка: соединение шейки матки с внешней средой","Слизистая и микробиом: защитный барьер","Участие в половом акте и родах"],nutrition:"Фолаты, железо, цинк, витамин D, омега-3, поддержка микробиома.",diagnostics:"Осмотр, мазок на флору, ПЦР-тесты по показаниям.",test:"Отсутствие дискомфорта, зуда и аномальных выделений.",redFlags:["зуд","аномальные выделения","боль при половом акте"],related:["female-repro","uterus","cervix"]},
+{id:"appendix",title:"Аппендикс",region:"abdomen",parts:["Червеобразный отросток слепой кишки","Лимфоидная ткань: иммунная защита кишечника","Резервуар для полезных бактерий микробиома"],nutrition:"Разнообразная клетчатка, ферментированные продукты, вода.",diagnostics:"УЗИ, КТ брюшной полости по показаниям, ОАК.",test:"Отсутствие боли в правом нижнем отделе живота и дискомфорта после еды.",redFlags:["боль в правом нижнем отделе живота","температура","тошнота и рвота"],related:["digestive","intestines"]},
+{id:"bone-marrow",title:"Костный мозг",region:"whole",parts:["Красный костный мозг: гемопоэз — эритроциты, лейкоциты, тромбоциты","Жёлтый костный мозг: жировая ткань, резерв","Ниша стволовых клеток и регуляция цитокинами"],nutrition:"Железо, фолаты, витамин B12, медь, белок, витамин D; калорийность.",diagnostics:"ОАК с формулой, ретикулоциты, ферритин, B12, фолаты; миелограмма по показаниям.",test:"Отсутствие немотивированной слабости, частых инфекций и кровоточивости.",redFlags:["частые инфекции","кровоточивость","выраженная слабость","бледность"],related:["blood","lymph","spleen","immune-memory","stress","micronutrients-balance"]},
+{id:"thymus",title:"Тимус (вилочковая железа)",region:"chest",parts:["Созревание и селекция Т-лимфоцитов","Центральная иммунная толерантность: отбор клеток, не атакующих свои ткани","Возрастная инволюция: после пубертата замещается жировой тканью"],nutrition:"Белок, цинк, витамин D, витамины A и C, селен.",diagnostics:"ОАК с формулой, оценка Т-клеточного звена по показаниям; КТ переднего средостения при необходимости.",test:"Частота инфекций, скорость восстановления после простуд, отсутствие аутоиммунных симптомов.",redFlags:["частые инфекции","аутоиммунные проявления","опухолевидное образование в средостении"],related:["lymph","blood","endocrine","immune-memory"]},
+{id:"hypothalamus",title:"Гипоталамус",region:"head",parts:["Центр вегетативной и эндокринной регуляции","Выработка рилизинг-гормонов (ГнРГ, ТРГ, КРГ, СТГ-РГ, дофамин)","Регуляция температуры, голода, жажды, сна и циркадных ритмов"],nutrition:"Стабильная глюкоза, белок, омега-3, магний, витамины B; защита от стресса и недосыпа.",diagnostics:"Оценка гормональных осей (ТТГ, ЛГ/ФСГ, кортизол, пролактин), МРТ гипоталамо-гипофизарной области по показаниям.",test:"Стабильность аппетита, жажды, терморегуляции, сна и энергии.",redFlags:["резкая потеря веса","постоянная жажда","нарушение терморегуляции","потеря обоняния"],related:["pituitary","pineal","endocrine","neural","stress"]},
+{id:"pituitary",title:"Гипофиз",region:"head",parts:["Аденогипофиз: ТТГ, АКТГ, ЛГ, ФСГ, пролактин, СТГ","Нейрогипофиз: вазопрессин (АДГ) и окситоцин","Центральный узел гормональных осей: щитовидная железа, надпочечники, половые железы, рост"],nutrition:"Белок, йод, селен, цинк, витамин D, калорийность.",diagnostics:"ТТГ, св. Т4, ЛГ, ФСГ, пролактин, АКТГ, кортизол, СТГ/ИФР-1; МРТ гипофиза по показаниям.",test:"Стабильность энергии, цикла, либидо, роста и массы тела.",redFlags:["головная боль с выпадением полей зрения","галакторея","резкое изменение веса","отсутствие месячных"],related:["hypothalamus","thyroid","adrenals","reproductive","pineal"]},
+{id:"pineal",title:"Эпифиз (шишковидная железа)",region:"head",parts:["Синтез мелатонина из серотонина","Регуляция циркадных ритмов: сон-бодрствование","Влияние на репродуктивную ось и иммунитет"],nutrition:"Триптофан, магний, витамин B6, витамин D; защита от света ночью и стабильный режим сна.",diagnostics:"Оценка сна, мелатонина слюны/крови по показаниям; МРТ головного мозга при необходимости.",test:"Качество сна, время засыпания, утренняя бодрость, стабильность режима.",redFlags:["хроническая бессонница","сбой циркадного ритма","головная боль"],related:["hypothalamus","pituitary","neural","endocrine","circadian-rhythm"]},
+{id:"parathyroids",title:"Паращитовидные железы",region:"head",parts:["Синтез паратгормона (ПТГ)","Регуляция уровня кальция и фосфора в крови","Влияние на костную ткань, почки и кишечник"],nutrition:"Кальций, магний, витамин D, витамин K2, белок.",diagnostics:"Кальций общий и ионизированный, фосфор, ПТГ, витамин D, магний.",test:"Отсутствие судорог, мышечной слабости, покалывания в пальцах.",redFlags:["судороги","покалывание вокруг рта","мышечные спазмы","переломы без травм"],related:["thyroid","endocrine","kidneys","musculoskeletal"]},
+{id:"vessels",title:"Сосуды (артерии, вены, капилляры)",region:"whole",parts:["Артерии и артериолы: транспорт крови под давлением, регуляция тонуса","Капилляры: микроциркуляция и обмен веществ","Вены и венулы: возврат крови, венозные клапаны"],nutrition:"Клетчатка, омега-3, калий, магний, антиоксиданты; контроль соли, сахара и трансжиров.",diagnostics:"АД, липидный профиль, УЗДГ сосудов, МНО/АЧТВ по показаниям.",test:"Отсутствие отёков, тяжести в ногах, холода в конечностях; нормальное заживление.",redFlags:["отёк одной ноги","боль в груди","холодная конечность","внезапная слабость"],related:["cardio","blood","heart","kidneys","stress"]},
+{id:"diaphragm",title:"Диафрагма",region:"chest",parts:["Главная мышца вдоха: купол между грудной и брюшной полостями","Участие в дыхании, кашле, дефекации и родах","Влияние на внутрибрюшное давление и венозный возврат"],nutrition:"Белок, магний, витамин D; достаточная подвижность и дыхательные практики.",diagnostics:"Оценка дыхательной механики, спирометрия, УЗИ диафрагмы по показаниям.",test:"Комфортное дыхание животом, отсутствие одышки при нагрузке, стабильная осанка.",redFlags:["одышка в покое","боль в груди при дыхании","резкое затруднение вдоха"],related:["respiratory","musculoskeletal","larynx","trachea"]},
+{id:"salivary-glands",title:"Слюнные железы",region:"head",parts:["Околоушные, подчелюстные и подъязычные железы","Выработка слюны: пищеварение, защита слизистой, вкус","Регуляция секреции нервной системой"],nutrition:"Гидратация, витамины B, цинк, витамин C; стимуляция жеванием.",diagnostics:"Осмотр, УЗИ слюнных желёз, сиалография по показаниям.",test:"Отсутствие сухости во рту, нормальный вкус и комфортное жевание.",redFlags:["стойкая сухость во рту","болезненная припухлость под челюстью","камни в протоках"],related:["digestive","tongue","pharynx"]},
+{id:"mammary-glands",title:"Молочные железы",region:"chest",parts:["Альвеолы и протоки: выработка и выведение молока","Гормональная регуляция (пролактин, окситоцин, эстрогены, прогестерон)","Лимфатический дренаж и связь с грудной стенкой"],nutrition:"Белок, йод, селен, витамин D, омега-3, фолаты.",diagnostics:"Осмотр, УЗИ и маммография по возрасту и показаниям.",test:"Отсутствие уплотнений, боли, выделений из соска.",redFlags:["уплотнение в железе","кровянистые выделения из соска","втяжение кожи или соска"],related:["female-repro","reproductive","lymph","endocrine"]},
+{id:"skin",title:"Кожа",region:"whole",parts:["Эпидермис: защитный барьер, меланоциты, обновление клеток","Дерма: коллаген, эластин, сосуды, нервные окончания, железы","Гиподерма: термоизоляция и энергетический резерв","Придатки кожи: волосы, ногти, потовые и сальные железы"],nutrition:"Вода, белок, омега-3, цинк, витамины A, C, E, антиоксиданты.",diagnostics:"Визуальный осмотр, дерматоскопия, оценка барьерной функции и гидратации.",test:"Ровный тон, отсутствие стойкой сухости, зуда и долго не заживающих повреждений.",redFlags:["быстро меняющаяся или асимметричная родинка","незаживающая язва","распространённая сыпь с температурой","выраженный генерализованный зуд"],related:["integumentary","sensory","lymph","blood","vessels"]},
+{id:"spine",title:"Позвоночник",region:"whole",parts:["Отделы: шейный, грудной, поясничный, крестцовый и копчик","Позвонки и межпозвонковые диски: опора и амортизация","Спинномозговой канал: защита спинного мозга и нервных корешков","Связки и глубокие мышцы спины: стабильность и подвижность"],nutrition:"Белок, кальций, магний, витамин D, K2, вода.",diagnostics:"Осмотр осанки и подвижности, рентген, КТ или МРТ по показаниям, денситометрия.",test:"Комфортная подвижность без острой боли, ровная осанка, отсутствие онемения в конечностях.",redFlags:["внезапная слабость или онемение в ногах/руках","нарушение мочеиспускания или стула","боль после травмы","боль с температурой или потерей веса"],related:["musculoskeletal","neural","brain","diaphragm","cartilage"]}
+];
+
+DATA.research=[
+{id:"stress",title:"Как стресс реально бьёт по телу",intro:"Стресс — это не «просто нервы», а прямые сигналы из мозга в иммунитет, сосуды и ЖКТ:",bullets:[{label:"Стресс и воспаление",text:"в мозге пересекаются контуры стресса и иммунных сигналов — напряжение усиливает воспаление."},{label:"Мозг — кишечник — костный мозг",text:"хронический стресс влияет на микробиом и выработку иммунных клеток, ослабляя защиту."},{label:"Сосуды и ткани",text:"долгий стресс поднимает окислительный стресс и сбивает вегетативный тонус."}],conclusion:"Сон и разгрузка нервной системы — это реальная разгрузка тела, а не «пустая психология».",sources:[{label:"Стресс, воспаление и окислительный стресс (PMC)",url:"https://pmc.ncbi.nlm.nih.gov/articles/PMC11329086/"},{label:"Нейронные пути стресса и воспаления (Feinstein Institutes)",url:"https://www.eurekalert.org/news-releases/1115795"},{label:"Связка «мозг — кишечник — костный мозг» (ScienceDaily)",url:"https://www.sciencedaily.com/releases/2026/07/260714223513.htm"}]},
+{id:"gut-brain",title:"Кишечник связывается с мозгом быстрее, чем считалось раньше",intro:"Долго считалось, что микробиом влияет на самочувствие в основном медленно — через гормоны, иммунитет и продукты обмена. Но последние данные показывают и быструю обратную связь:",bullets:[{label:"Сигнал в реальном времени",text:"особые клетки слизистой толстой кишки — нейроподы — считывают сигналы микробов и передают быстрые сообщения в мозг, влияя на аппетит и пищевое поведение."},{label:"Скрытая регуляция обмена веществ",text:"кишечные бактерии вырабатывают пептиды, связанные с метаболизмом и гормональным фоном — и у разных людей уровень таких бактерий может отличаться в десятки и сотни тысяч раз."}],conclusion:"Внутри идёт куда более тонкий и быстрый обмен сигналами, чем принято думать.",sources:[{label:"Быстрые сигналы кишечника в мозг (Duke University)",url:"https://medschool.duke.edu/stories/newly-discovered-sixth-sense-links-gut-microbes-brain-real-time"},{label:"Бактериальные пептиды и метаболизм (University of Copenhagen)",url:"https://news.ku.dk/all_news/2025/07/microbiome-breakthrough-gut-bacterium-may-hold-key-to-future-treatments-for-widespread-chronic-diseases/"}]},
+{id:"microbiome-behavior",title:"Кишечник влияет на поведение сильнее, чем кажется — и подкручивает его в обе стороны",intro:"Часть ваших решений, срывов и резких перепадов настроя запускается не в «чистом разуме» — микробиом через нервные пути, нейромедиаторы и воспаление напрямую сдвигает то, как вы реагируете на нагрузку и ведёте себя под давлением.",bullets:[{label:"Поведение и решения",text:"состав микробиома связан с регуляцией стресса, серотониновых и дофаминовых контуров — это отражается на настроении, тревожности и склонности к импульсивным или рискованным решениям."},{label:"Петля обратной связи",text:"нагрузка и сбои в нервной системе меняют среду в кишечнике, а сигналы оттуда снова бьют по самочувствию и поведению — получается замкнутый круг."}],conclusion:"Поэтому когда «накрывает» без видимой причины, дело не всегда в характере — иногда тело и микробиом уже подают сигналы.",sources:[{label:"Влияние микробиома на настроение и принятие решений (PMC)",url:"https://pmc.ncbi.nlm.nih.gov/articles/PMC12609437/"},{label:"Как стресс и микробиом связаны с ментальным состоянием (UGA)",url:"https://fieldreport.caes.uga.edu/news/gut-microbiome-influence-on-mental-health/"}]},
+{id:"immune-memory",title:"Болезнь не включается в один день — иммунитет «запоминает» сбои заранее",intro:"Свежие работы по иммунологии показывают, что путь к хроническим и аутоиммунным болезням часто запускается задолго до первых симптомов:",bullets:[{label:"«Тренированный иммунитет»",text:"память бывает не только у антител — клетки врождённого иммунитета перестраиваются на уровне обмена веществ и эпигенетики, и при перегрузке эта «память» начинает разгонять лишнее воспаление."},{label:"Сбой «тормозов»",text:"за открытия в периферической иммунной толерантности (регуляторных Т-клетках), которые не дают иммунитету бить по своим тканям, дали Нобелевскую премию по медицине 2025 года."}],conclusion:"Защита работает как баланс газа и тормоза: когда триггеры накапливаются, «газ» воспаления остаётся нажатым.",sources:[{label:"Нобелевский пресс-релиз 2025 по иммунной толерантности",url:"https://www.nobelprize.org/prizes/medicine/2025/press-release/"},{label:"Обзор о «тренированном иммунитете» и воспалении (PMC)",url:"https://pmc.ncbi.nlm.nih.gov/articles/PMC12589594/"}]},
+{id:"cartilage",title:"Хрящ в суставах можно «перезапустить» без операции — нашли белок, который мешает восстановлению",intro:"Обычно изношенный суставной хрящ почти не восстанавливается, и при артрозе дело часто доходит до замены сустава. Но исследователи Стэнфорда показали: если заблокировать белок 15-PGDH (связанный с возрастным износом тканей), клетки хряща меняют работу и начинают наращивать новый здоровый хрящ — в экспериментах это сработало на старых суставах и даже на образцах человеческой ткани.",bullets:[],conclusion:"До массовых аптек ещё путь проверок, но сам принцип — не просто глушить боль, а включить регенерацию ткани — меняет правила игры.",sources:[{label:"Stanford Medicine — восстановление хряща при блокировке 15-PGDH",url:"https://med.stanford.edu/news/all-news/2025/11/joint-cartilage-aging.html"}]},
+{id:"circadian-rhythm",related:["pineal","hypothalamus","intestines","digestive","endocrine"],title:"Циркадные ритмы: как время суток управляет обменом веществ и защитой",intro:"Внутренние биологические часы согласуют работу метаболизма, пищеварения, сна и иммунной защиты с суточным циклом день/ночь:",bullets:[{label:"Ритмы кишечника и обмена веществ",text:"суточные колебания кишечной микробиоты и её метаболитов синхронизированы с режимом питания и сном; их сбой связан с воспалением и нарушениями углеводного обмена."},{label:"Иммунитет и восстановление мозга",text:"циркадные часы задают время работы иммунных клеток днём и очистку/восстановление тканей ночью, а сбой сна повышает нагрузку на нервную систему."}],conclusion:"Стабильный ритм сна, дневного света и приёмов пищи снижает скрытую нагрузку на обмен веществ и нервную систему.",sources:[{label:"Суточные ритмы микробиоты и иммунометаболизм (PMC)",url:"https://pmc.ncbi.nlm.nih.gov/articles/PMC12862605/"},{label:"Циркадные часы, иммунные клетки мозга и сон (Harvard Medical School)",url:"https://hms.harvard.edu/news/study-finds-circadian-clock-regulates-brain-immune-cells-toxic-amyloid-buildup"},{label:"Как циркадные ритмы влияют на здоровье (Pew Research)",url:"https://www.pew.org/en/research-and-analysis/articles/2026/03/09/how-do-circadian-rhythms-affect-human-health"}]},
+{id:"vagus-hrv",related:["neural","heart","cardio","respiratory","diaphragm"],title:"Блуждающий нерв и вариабельность пульса: встроенный тормоз воспаления",intro:"Вегетативная нервная система через блуждающий нерв связывает работу сердца, дыхания, ЖКТ и иммунного ответа:",bullets:[{label:"Регуляция воспаления и тонуса",text:"вагусные сигналы помогают переключать организм из режима «бей или беги» в восстановление и сдерживают избыточное воспаление."},{label:"Вариабельность сердечного ритма (HRV)",text:"колебания интервалов между ударами сердца вместе с дыхательной синусовой аритмией отражают гибкость вегетативной регуляции и стрессоустойчивость."}],conclusion:"Спокойное дыхание, сон и регулярное восстановление поддерживают парасимпатический тонус и общую адаптивность организма.",sources:[{label:"Дисфункция блуждающего нерва, ВСР и воспаление (Feinstein Institutes)",url:"https://feinstein.northwell.edu/news/insights/how-to-recognize-vagus-nerve-dysfunction-symptoms-and-causes"},{label:"Нейромодуляция блуждающего нерва и ВСР (Spandidos)",url:"https://www.spandidos-publications.com/10.3892/mi.2025.236"}]},
+{id:"muscle-brain",related:["musculoskeletal","brain","neural","cardio"],title:"Мышцы работают как эндокринный орган и питают мозг",intro:"Скелетные мышцы при движении выделяют сигнальные молекулы — миокины — и меняют обмен веществ так, что это напрямую влияет на работу мозга:",bullets:[{label:"Миокины и нейропластичность",text:"физическая активность повышает выработку факторов вроде BDNF, ирисина (FNDC5), IGF-1 и катепсина B, поддерживая синаптическую пластичность, память и кровоток в гиппокампе."},{label:"Эпигенетическая и сосудистая связь",text:"регулярное движение перестраивает метаболические и эпигенетические пути в мышцах и мозге, помогая противостоять возрастному снижению когнитивных функций."}],conclusion:"Регулярная мышечная нагрузка нужна не только телу и сосудам, но и памяти, вниманию и устойчивости мозга.",sources:[{label:"Механизмы связи «мышцы — мозг» через миокины (PMC)",url:"https://pmc.ncbi.nlm.nih.gov/articles/PMC11647023/"},{label:"Взаимодействие скелетных мышц и мозга при нагрузке (Taylor & Francis)",url:"https://www.tandfonline.com/doi/full/10.1080/15592294.2025.2590237"}]},
+{id:"micronutrients-balance",related:["thyroid","endocrine","blood","bone-marrow","lymph"],title:"Микронутриенты в балансе: щитовидная железа, кровь и иммунитет",intro:"Для щитовидной железы, кроветворения и иммунной защиты критичен не избыток, а точный баланс микронутриентов и регулярная проверка по анализам:",bullets:[{label:"Щитовидная железа и иммунный баланс",text:"йод, селен, цинк и витамин D участвуют в синтезе гормонов, антиоксидантной защите и регуляции иммунных клеток, при этом избыток йода так же нежелателен, как и дефицит."},{label:"Железо и барьерная защита",text:"железо необходимо и для переноса кислорода, и для работы иммунных клеток, а витамины A, C, D, E и цинк поддерживают слизистые и клеточный ответ."}],conclusion:"Ориентироваться стоит на рацион и лабораторные показатели, а не на «чем больше добавок, тем лучше».",sources:[{label:"Микронутриенты при аутоиммунных процессах щитовидной железы и ССЗ (PMC)",url:"https://pmc.ncbi.nlm.nih.gov/articles/PMC12372124/"},{label:"Ключевые микронутриенты для иммунной защиты (Today's Integrative Health)",url:"https://www.todaysintegrativehealth.com/the-essential-guide-to-7-micronutrients-your-immune-system-cant-live-without-2025/"}]}
+];
+
+DATA.quiz=[
+{q:"Какой орган отвечает за фильтрацию крови и выведение продуктов обмена?",options:["Печень","Почки","Селезёнка","Поджелудочная железа"],correct:1,explain:"Почки фильтруют плазму крови, выводят продукты обмена и регулируют водно-солевой баланс и давление."},
+{q:"Где происходит газообмен O₂ / CO₂?",options:["В бронхах","В трахее","В альвеолах лёгких","В гортани"],correct:2,explain:"Альвеолы имеют тонкую стенку и густую сеть капилляров — именно там кислород переходит в кровь, а углекислый газ выводится."},
+{q:"Какой орган синтезирует инсулин?",options:["Печень","Щитовидная железа","Поджелудочная железа","Надпочечники"],correct:2,explain:"Эндокринная часть поджелудочной железы (островки Лангерганса) вырабатывает инсулин и глюкагон."},
+{q:"Что из перечисленного относится к мужской репродуктивной системе?",options:["Яичники","Маточные трубы","Предстательная железа","Шейка матки"],correct:2,explain:"Предстательная железа участвует в формировании секрета эякулята и расположена у основания мочевого пузыря."},
+{q:"Какой орган является депо гликогена и жирорастворимых витаминов?",options:["Печень","Селезёнка","Желудок","Почки"],correct:0,explain:"Печень накапливает гликоген, витамины A, D, E, K и железо, а также участвует в метаболизме и желчеобразовании."},
+{q:"Где находится вестибулярный аппарат?",options:["В наружном ухе","В среднем ухе","Во внутреннем ухе","В носовой полости"],correct:2,explain:"Во внутреннем ухе расположены улитка (слух) и полукружные каналы с отолитовыми органами (равновесие)."},
+{q:"Какой орган участвует в иммунном контроле крови и утилизации старых эритроцитов?",options:["Печень","Селезёнка","Кишечник","Лёгкие"],correct:1,explain:"Селезёнка выполняет иммунную фильтрацию крови и разрушает изношенные эритроциты и тромбоциты."},
+{q:"Что вырабатывает щитовидная железа?",options:["Инсулин","Тиреоидные гормоны T3 и T4","Кортизол","Адреналин"],correct:1,explain:"Щитовидная железа синтезирует гормоны тироксин (T4) и трийодтиронин (T3), определяющие скорость обмена веществ."},
+{q:"Как циркадные ритмы связаны с кишечной микробиотой и восстановлением мозга?",options:["Они не зависят от режима дня и работают только в дневное время","Суточные ритмы микробиоты связаны с режимом питания и сном, а циркадные часы регулируют иммунные клетки мозга и ночную очистку тканей","Кишечные бактерии сами вырабатывают мелатонин вместо эпифиза в любое время суток","Сбой сна влияет только на мышцы и не затрагивает иммунитет и обмен веществ"],correct:1,explain:"Циркадные часы синхронизируют колебания микробиоты с питанием и сном, а также задают суточные ритмы иммунных клеток мозга и ночного восстановления."},
+{q:"Какую роль играет блуждающий нерв и вариабельность сердечного ритма (HRV)?",options:["Блуждающий нерв только повышает пульс при стрессе и не связан с воспалением","Вагусные сигналы помогают переключаться в восстановление и сдерживают избыточное воспаление, а HRV отражает гибкость вегетативной регуляции","HRV измеряет только уровень сахара в крови после еды","Парасимпатический тонус подавляет дыхание и не влияет на работу сердца"],correct:1,explain:"Блуждающий нерв связывает мозг, сердце, дыхание и ЖКТ, помогает сдерживать лишнее воспаление и переходить в восстановление, а вариабельность ритма отражает адаптивность нервной регуляции."},
+{q:"Как скелетные мышцы при движении могут влиять на работу мозга?",options:["Мышцы работают исключительно как рычаги и не выделяют сигнальных молекул","При мышечной активности выделяются миокины (например, BDNF, ирисин, IGF-1, катепсин B), поддерживающие нейропластичность, память и кровоток","Польза движения для мозга связана только с ростом мышечной массы за один день","Скелетные мышцы блокируют поступление глюкозы и кислорода в мозг при нагрузке"],correct:1,explain:"Сокращающиеся мышцы выделяют миокины и запускают метаболические и эпигенетические адаптации, которые поддерживают нейропластичность и когнитивные функции."},
+{q:"В чём главный принцип работы с микронутриентами для щитовидной железы, крови и иммунитета?",options:["Чем выше дозировка любых добавок, тем лучше защита организма","Важен баланс по рациону и анализам, поскольку как дефицит, так и избыток (например, йода) нежелательны, а железо, цинк, селен и витамины поддерживают кроветворение и иммунитет","Микронутриенты нужны только костям и не участвуют в гормональном и иммунном обмене","Анализы при подборе микронутриентов никогда не требуются"],correct:1,explain:"Для гормонов щитовидной железы, кроветворения и иммунитета важен точный баланс нутриентов с опорой на питание и лабораторные показатели, без перекосов в дефицит или избыток."}
+];
+
+const BEST_KEY='spravochnik-quiz-best';
+function getBestScore(){return Number(localStorage.getItem(BEST_KEY)||0);}
+function saveBestScore(score){if(score>getBestScore())localStorage.setItem(BEST_KEY,String(score));}
+
+function escapeHtml(str){
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function escapeRegExp(str){return str.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');}
+function highlightText(text,query){
+  const safe=escapeHtml(text);
+  if(!query)return safe;
+  const rx=new RegExp(`(${escapeRegExp(escapeHtml(query))})`,'gi');
+  return safe.replace(rx,'<mark>$1</mark>');
+}
+function getTitleById(id){
+  const all=[...DATA.systems,...DATA.organs,...DATA.research];
+  const found=all.find(x=>x.id===id);
+  return found?found.title:id;
+}
+
+function renderAccordionList(items,type,query=''){
+  return items.map(item=>{
+    const rel=(item.related&&item.related.length)?`<div class="related-list">${item.related.map(r=>`<span class="related-link" data-goto="${r}">${getTitleById(r)}</span>`).join('')}</div>`:'';
+    const rf=(item.redFlags&&item.redFlags.length)?`<div class="detail-box redflags"><strong>Красные флаги</strong>${highlightText(item.redFlags.join('; '),query)}</div>`:'';
+    return `<article class="accordion-item searchable" data-id="${item.id}" data-type="${type}" data-region="${item.region||'whole'}" data-search="${(item.title+' '+item.parts.join(' ')+' '+item.nutrition+' '+item.diagnostics+' '+item.test+' '+(item.redFlags||[]).join(' ')).toLowerCase().replace(/"/g,'&quot;')}">
+      <button class="accordion-trigger" type="button" aria-expanded="false"><span class="label">${highlightText(item.title,query)}${item.parent?' <span class="badge">подраздел</span>':''}</span><span class="hint">Открыть ▾</span></button>
+      <div class="accordion-body"><ul class="parts-list">${item.parts.map(p=>`<li>${highlightText(p,query)}</li>`).join('')}</ul>
+      <div class="detail-grid"><div class="detail-box"><strong>Питание</strong>${highlightText(item.nutrition,query)}</div><div class="detail-box"><strong>Диагностика</strong>${highlightText(item.diagnostics,query)}</div><div class="detail-box"><strong>Тест</strong>${highlightText(item.test,query)}</div>${rf}</div>${rel}</div></article>`;
+  }).join('');
+}
+function renderResearchList(items,query=''){
+  return items.map(item=>{
+    const bt=item.bullets.map(b=>b.label+' '+b.text).join(' ');
+    const bh=item.bullets.length?`<ul>${item.bullets.map(b=>`<li><strong>${highlightText(b.label,query)}:</strong> ${highlightText(b.text,query)}</li>`).join('')}</ul>`:'';
+    return `<article class="research-card searchable" data-id="${item.id}" data-type="research" data-region="whole" data-search="${(item.title+' '+item.intro+' '+bt+' '+item.conclusion).toLowerCase().replace(/"/g,'&quot;')}">
+      <h3>${highlightText(item.title,query)}</h3><p>${highlightText(item.intro,query)}</p>${bh}
+      <div class="research-conclusion">${highlightText(item.conclusion,query)}</div>
+      <div class="sources-list">${item.sources.map(s=>`<a href="${s.url}" target="_blank" rel="noopener noreferrer">↗ ${highlightText(s.label,query)}</a>`).join('')}</div></article>`;
+  }).join('');
+}
+const THEME_KEY='spravochnik-theme';
+function initTheme(){const s=localStorage.getItem(THEME_KEY)||'dark';document.documentElement.setAttribute('data-theme',s);document.getElementById('themeToggle').textContent=s==='dark'?'🌙 Тема':'☀️ Тема';}
+document.getElementById('themeToggle').addEventListener('click',()=>{const c=document.documentElement.getAttribute('data-theme');const n=c==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',n);localStorage.setItem(THEME_KEY,n);document.getElementById('themeToggle').textContent=n==='dark'?'🌙 Тема':'☀️ Тема';});
+const appView=document.getElementById('appView');
+function renderHome(){
+  appView.innerHTML=`<div class="nav-grid">
+    <button type="button" class="nav-card" data-route="systems"><span class="nav-icon">🧬</span><div class="nav-title">Системы организма</div><div class="nav-desc">${DATA.systems.length} систем</div></button>
+    <button type="button" class="nav-card" data-route="organs"><span class="nav-icon">🫀</span><div class="nav-title">Органы</div><div class="nav-desc">${DATA.organs.length} органов</div></button>
+    <button type="button" class="nav-card" data-route="research"><span class="nav-icon">🔬</span><div class="nav-title">Исследования</div><div class="nav-desc">${DATA.research.length} заметок</div></button>
+    <button type="button" class="nav-card" data-route="quiz"><span class="nav-icon">🧠</span><div class="nav-title">Мини-тест</div><div class="nav-desc">${DATA.quiz.length} вопросов · рекорд: ${getBestScore()}/${DATA.quiz.length}</div></button>
+  </div>`;
+}
+function renderByRouteName(name){
+  const q=document.getElementById('searchInput').value.trim().toLowerCase();
+  const hasFilters=Boolean(q||currentFilter!=='all'||currentRegion!=='all');
+  if(hasFilters&&name!=='quiz'){renderSearchResults(q);}
+  else if(name==='systems')renderSystemsList(q);
+  else if(name==='organs')renderOrgansList(q);
+  else if(name==='research')renderResearchPage(q);
+  else if(name==='quiz')renderQuizPage();
+  else renderHome();
+  applySearch();
+}
+function renderSystemsList(q=''){appView.innerHTML=`<div class="breadcrumbs"><a href="#/">Главная</a> / Системы</div><div class="list-toolbar"><button type="button" class="icon-btn" id="expandAllBtn">Развернуть всё</button><button type="button" class="icon-btn" id="collapseAllBtn">Свернуть всё</button></div><div class="item-list" id="systemsList">${renderAccordionList(DATA.systems,'systems',q)}</div>`;bindAccordions();bindToolbar();}
+function renderOrgansList(q=''){appView.innerHTML=`<div class="breadcrumbs"><a href="#/">Главная</a> / Органы</div><div class="list-toolbar"><button type="button" class="icon-btn" id="expandAllBtn">Развернуть всё</button><button type="button" class="icon-btn" id="collapseAllBtn">Свернуть всё</button></div><div class="item-list" id="organsList">${renderAccordionList(DATA.organs,'organs',q)}</div>`;bindAccordions();bindToolbar();}
+function renderResearchPage(q=''){appView.innerHTML=`<div class="breadcrumbs"><a href="#/">Главная</a> / Исследования</div><div class="item-list">${renderResearchList(DATA.research,q)}</div>`;}
+function renderSearchResults(q=''){appView.innerHTML=`<div class="breadcrumbs"><a href="#/">Главная</a> / Результаты поиска</div><div class="list-toolbar"><button type="button" class="icon-btn" id="expandAllBtn">Развернуть всё</button><button type="button" class="icon-btn" id="collapseAllBtn">Свернуть всё</button></div><div class="item-list" id="searchResultsList">${renderAccordionList(DATA.systems,'systems',q)}${renderAccordionList(DATA.organs,'organs',q)}${renderResearchList(DATA.research,q)}</div>`;bindAccordions();bindToolbar();}
+let quizState=null;
+function renderQuizPage(){appView.innerHTML=`<div class="breadcrumbs"><a href="#/">Главная</a> / Мини-тест</div><div class="quiz-card" id="quizCard"></div>`;startQuiz();}
+function startQuiz(){quizState={index:0,score:0,answered:false};renderQuizQuestion();}
+function resetFilterState(){
+  const input=document.getElementById('searchInput');
+  if(input)input.value='';
+  currentFilter='all';
+  currentRegion='all';
+  document.querySelectorAll('#filterChips .chip').forEach(x=>x.classList.toggle('active',x.dataset.filter==='all'));
+  document.querySelectorAll('#regionChips .chip').forEach(x=>x.classList.toggle('active',x.dataset.region==='all'));
+}
+function setHashSafe(nextHash){
+  try{
+    if(location.hash!==nextHash){
+      location.hash=nextHash;
+    }
+  }catch(_err){
+    try{history.replaceState(null,'',nextHash);}catch(_e){}
+  }
+}
+function openQuiz(){
+  resetFilterState();
+  activeRouteName='quiz';
+  setHashSafe('#/quiz');
+  renderByRouteName('quiz');
+}
+function renderQuizQuestion(){
+  const card=document.getElementById('quizCard');
+  if(!card)return;
+  const q=DATA.quiz[quizState.index];
+  card.innerHTML=`<div class="quiz-question">${quizState.index+1}. ${q.q}</div>
+    <div class="quiz-options">${q.options.map((o,i)=>`<button type="button" class="quiz-option" data-i="${i}">${o}</button>`).join('')}</div>
+    <div id="quizExplain" class="quiz-explain hidden"></div>
+    <div class="quiz-footer"><span>Вопрос ${quizState.index+1} из ${DATA.quiz.length}</span><span>Баллы: ${quizState.score} · Рекорд: ${getBestScore()}</span><button type="button" class="icon-btn hidden" id="quizNext">Далее →</button></div>`;
+  const explainEl=document.getElementById('quizExplain');
+  const nextBtn=document.getElementById('quizNext');
+  const goNext=()=>{
+    quizState.index++;
+    quizState.answered=false;
+    if(quizState.index<DATA.quiz.length){
+      renderQuizQuestion();
+    }else{
+      saveBestScore(quizState.score);
+      card.innerHTML=`<div class="quiz-question">Тест завершён!</div>
+        <div class="quiz-result">Результат: ${quizState.score} из ${DATA.quiz.length}</div>
+        <div class="quiz-best">Лучший результат: ${getBestScore()} из ${DATA.quiz.length}</div>
+        <div class="quiz-actions">
+          <button type="button" class="icon-btn" id="quizRestart">Пройти ещё раз</button>
+          <button type="button" class="icon-btn" onclick="setActiveHash('#/');">На главную</button>
+        </div>`;
+      document.getElementById('quizRestart').addEventListener('click',startQuiz);
+    }
+  };
+  nextBtn.addEventListener('click',goNext);
+  card.querySelectorAll('.quiz-option').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      if(quizState.answered)return;
+      quizState.answered=true;
+      const i=Number(btn.dataset.i);
+      const c=q.correct;
+      card.querySelectorAll('.quiz-option').forEach((b,j)=>{
+        b.disabled=true;
+        if(j===c)b.classList.add('correct');
+        if(j===i&&i!==c)b.classList.add('wrong');
+      });
+      if(i===c)quizState.score++;
+      saveBestScore(quizState.score);
+      explainEl.textContent=q.explain||'';
+      explainEl.classList.remove('hidden');
+      nextBtn.classList.remove('hidden');
+    });
+  });
+}
+let activeRouteName='home';
+function navigateTo(routeName){
+  activeRouteName=routeName||'home';
+  renderByRouteName(activeRouteName);
+}
+function setActiveHash(nextHash){
+  const target=nextHash||'#/';
+  const raw=target.replace(/^#/,'').replace(/^\//,'');
+  const clean=raw.split('/')[0]||'home';
+  if(clean==='home'){
+    resetFilterState();
+  }
+  activeRouteName=clean;
+  setHashSafe(target);
+  renderByRouteName(clean);
+}
+function route(){
+  const h=(location.hash||'').replace(/^#/,'').replace(/^\//,'');
+  const first=h.split('/')[0];
+  const s=first||activeRouteName||'home';
+  activeRouteName=s;
+  renderByRouteName(s);
+}
+function bindAccordions(){document.querySelectorAll('.accordion-trigger').forEach(tr=>{tr.addEventListener('click',()=>{const it=tr.closest('.accordion-item');const o=it.classList.toggle('open');tr.setAttribute('aria-expanded',String(o));tr.querySelector('.hint').textContent=o?'Свернуть ▴':'Открыть ▾';});});}
+function bindToolbar(){
+  const ex=document.getElementById('expandAllBtn');
+  const co=document.getElementById('collapseAllBtn');
+  if(ex)ex.addEventListener('click',()=>{
+    document.querySelectorAll('.accordion-item:not(.hidden)').forEach(it=>{
+      it.classList.add('open');
+      const tr=it.querySelector('.accordion-trigger');
+      if(tr){tr.setAttribute('aria-expanded','true');tr.querySelector('.hint').textContent='Свернуть ▴';}
+    });
+  });
+  if(co)co.addEventListener('click',()=>{
+    document.querySelectorAll('.accordion-item').forEach(it=>{
+      it.classList.remove('open');
+      const tr=it.querySelector('.accordion-trigger');
+      if(tr){tr.setAttribute('aria-expanded','false');tr.querySelector('.hint').textContent='Открыть ▾';}
+    });
+  });
+}
+let currentFilter='all',currentRegion='all';
+function clearFiltersIfOnQuiz(){
+  const h=location.hash||'#/';
+  const p=h.replace(/^#\/?/,'').split('/').filter(Boolean);
+  if(activeRouteName==='quiz'||(p[0]||'')==='quiz'){
+    activeRouteName='home';
+    setHashSafe('#/');
+    renderByRouteName('home');
+    return true;
+  }
+  return false;
+}
+document.getElementById('filterChips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;document.querySelectorAll('#filterChips .chip').forEach(x=>x.classList.remove('active'));c.classList.add('active');currentFilter=c.dataset.filter;if(!clearFiltersIfOnQuiz())route();});
+document.getElementById('regionChips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;document.querySelectorAll('#regionChips .chip').forEach(x=>x.classList.remove('active'));c.classList.add('active');currentRegion=c.dataset.region;if(!clearFiltersIfOnQuiz())route();});
+document.getElementById('searchInput').addEventListener('input',()=>{if(!clearFiltersIfOnQuiz())route();});
+
+function resetFilters(){
+  document.getElementById('searchInput').value='';
+  currentFilter='all';
+  currentRegion='all';
+  document.querySelectorAll('#filterChips .chip').forEach(x=>x.classList.toggle('active',x.dataset.filter==='all'));
+  document.querySelectorAll('#regionChips .chip').forEach(x=>x.classList.toggle('active',x.dataset.region==='all'));
+  route();
+}
+
+function applySearch(){
+  const q=document.getElementById('searchInput').value.trim().toLowerCase();
+  const hasFilters=Boolean(q||currentFilter!=='all'||currentRegion!=='all');
+  let v=0;
+  document.querySelectorAll('.searchable').forEach(el=>{
+    const mq=!q||el.dataset.search.includes(q);
+    const mf=currentFilter==='all'||el.dataset.type===currentFilter;
+    const mr=currentRegion==='all'||(el.dataset.region||'whole')===currentRegion;
+    const show=mq&&mf&&mr;el.classList.toggle('hidden',!show);if(show)v++;
+  });
+  const meta=document.getElementById('searchMeta');
+  if(meta){
+    if(hasFilters){
+      meta.innerHTML=`<span>Найдено: ${v}</span><button type="button" class="reset-link" id="resetFiltersBtn">Сбросить фильтры</button>`;
+      const rb=document.getElementById('resetFiltersBtn');
+      if(rb)rb.addEventListener('click',resetFilters);
+    }else{
+      meta.innerHTML='';
+    }
+  }
+  if(v===0&&hasFilters){
+    const list=document.getElementById('searchResultsList')||document.getElementById('appView');
+    if(list&&!list.querySelector('.empty-state')){
+      const d=document.createElement('div');
+      d.className='empty-state';
+      d.innerHTML='Ничего не найдено. Попробуйте изменить запрос или <button type="button" class="reset-link" id="emptyResetBtn">сбросить фильтры</button>.';
+      list.appendChild(d);
+      const erb=document.getElementById('emptyResetBtn');
+      if(erb)erb.addEventListener('click',resetFilters);
+    }
+  }else{
+    document.querySelectorAll('.empty-state').forEach(e=>e.remove());
+  }
+}
+
+document.addEventListener('click',e=>{
+  const l=e.target.closest('.related-link');
+  if(!l)return;
+  const id=l.dataset.goto;
+  const inSystems=DATA.systems.some(x=>x.id===id);
+  const inOrgans=DATA.organs.some(x=>x.id===id);
+  const targetRoute=inSystems?'systems':inOrgans?'organs':'research';
+  const targetHash='#/'+targetRoute;
+  // Reset active filters so the target card is guaranteed to be rendered and visible
+  document.getElementById('searchInput').value='';
+  currentFilter='all';
+  currentRegion='all';
+  document.querySelectorAll('#filterChips .chip').forEach(x=>x.classList.toggle('active',x.dataset.filter==='all'));
+  document.querySelectorAll('#regionChips .chip').forEach(x=>x.classList.toggle('active',x.dataset.region==='all'));
+  if(location.hash!==targetHash){
+    history.replaceState(null,'',targetHash);
+  }
+  activeRouteName=targetRoute;
+  renderByRouteName(targetRoute);
+  const el=document.querySelector(`.searchable[data-id="${id}"]`);
+  if(!el)return;
+  el.classList.remove('hidden');
+  el.classList.add('open','highlight-target');
+  const tr=el.querySelector('.accordion-trigger');
+  if(tr){tr.setAttribute('aria-expanded','true');tr.querySelector('.hint').textContent='Свернуть ▴';}
+  el.scrollIntoView({behavior:'smooth',block:'center'});
+  setTimeout(()=>el.classList.remove('highlight-target'),1800);
+});
+
+document.getElementById('printBtn').addEventListener('click',()=>window.print());
+const toTop=document.getElementById('toTop');window.addEventListener('scroll',()=>toTop.classList.toggle('show',window.scrollY>400));toTop.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
+(function(){const c=document.getElementById('bgCanvas'),x=c.getContext('2d');let w,h,p;function rs(){w=c.width=innerWidth;h=c.height=innerHeight;}function mp(){const n=Math.min(70,Math.floor(w*h/22000));p=Array.from({length:n},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.8+.4,vx:(Math.random()-.5)*.25,vy:(Math.random()-.5)*.25,a:Math.random()*.5+.2}));}function dr(){x.clearRect(0,0,w,h);const d=document.documentElement.getAttribute('data-theme')!=='light';const col=d?'255,200,120':'140,59,43';p.forEach(q=>{q.x+=q.vx;q.y+=q.vy;if(q.x<0)q.x=w;if(q.x>w)q.x=0;if(q.y<0)q.y=h;if(q.y>h)q.y=0;x.beginPath();x.arc(q.x,q.y,q.r,0,6.283);x.fillStyle=`rgba(${col},${q.a})`;x.fill();});requestAnimationFrame(dr);}rs();mp();dr();addEventListener('resize',()=>{rs();mp();});})();
+document.getElementById('appView').addEventListener('click',e=>{
+  const card=e.target.closest('.nav-card');
+  if(card){
+    if(card.dataset.route==='quiz'){openQuiz();return;}
+    if(card.dataset.route){
+      navigateTo(card.dataset.route);
+      return;
+    }
+    const title=card.querySelector('.nav-title')?.textContent||'';
+    if(title.includes('Системы'))navigateTo('systems');
+    else if(title.includes('Органы'))navigateTo('organs');
+    else if(title.includes('Исследования'))navigateTo('research');
+    else if(title.includes('тест'))openQuiz();
+    return;
+  }
+  const crumb=e.target.closest('.breadcrumbs a');
+  if(crumb){
+    e.preventDefault();
+    resetFilterState();
+    if(location.hash!=='#/'){history.replaceState(null,'','#/')};
+    navigateTo('home');
+  }
+});
+initTheme();
+window.addEventListener('hashchange',route);
+route();
+</script>
+</body>
+</html>
